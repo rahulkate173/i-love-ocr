@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iLoveOCR — Free PDF &amp; Image OCR + Bounding Box Field Scraper</title>
+  <meta
+    name="description"
+    content="Free online OCR for PDFs and scanned images powered by obliq-ocr. Scrape full text and draw bounding-box fields without login."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <!-- Sticky Top Navbar (iLovePDF style) -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand" aria-label="iLoveOCR Home">
+        <span class="brand-text">I</span>
+        <span class="brand-heart" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </span>
+        <span class="brand-text">OCR</span>
+        <span class="engine-pill">obliq-ocr v{{ obliq_version }}</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#upload-section" class="nav-link">Upload</a>
+        <a href="#full-text-section" class="nav-link nav-requires-doc hidden">Full Text OCR</a>
+        <a href="#bbox-section" class="nav-link nav-requires-doc hidden">Bounding Box Fields</a>
+        <a
+          href="https://pypi.org/project/obliq-ocr/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-link"
+        >PyPI Package</a>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="free-badge">100% Free &bull; No Login</span>
+        <a
+          href="https://github.com/rahulkate173/i-love-ocr"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="github-pill"
+          aria-label="Contribute on GitHub"
+          title="Open source on GitHub — Star or Contribute"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span>Contribute</span>
+        </a>
+        <button id="new-file-btn" type="button" class="btn btn-secondary btn-sm hidden">
+          + New File
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <!-- Hero & Dropzone -->
+    <section id="upload-section" class="hero-section">
+      <div class="container hero-container">
+        <h1 class="hero-title">OCR PDF &amp; Images</h1>
+        <p class="hero-subtitle">
+          Extract clean, reading-order text from digital &amp; scanned PDFs, invoices, and photos with
+          <a href="https://pypi.org/project/obliq-ocr/" target="_blank" rel="noopener noreferrer" class="inline-link">obliq-ocr</a>.
+          Scrape the full document and draw bounding-box fields below &mdash; free, with no sign-up.
+        </p>
+
+        <!-- Upload Dropzone -->
+        <div
+          id="dropzone"
+          class="dropzone"
+          role="region"
+          aria-label="Document upload area"
+        >
+          <input
+            id="file-input"
+            type="file"
+            accept=".pdf,.jpg,.jpeg,.png,.bmp,.tif,.tiff,.webp"
+            class="sr-only"
+          />
+
+          <div id="dropzone-idle" class="dropzone-content">
+            <button id="select-file-btn" type="button" class="btn btn-primary btn-xl">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <polyline points="9 15 12 12 15 15"/>
+              </svg>
+              <span>Select PDF or Image</span>
+            </button>
+            <p class="dropzone-hint">
+              or drop PDF, PNG, JPG, TIFF, BMP, WebP files here
+            </p>
+            <p class="dropzone-meta">
+              Max {{ max_upload_mb|int if max_upload_mb == max_upload_mb|int else max_upload_mb }} MB per file &bull; Page-aware hybrid digital + RapidOCR extraction
+            </p>
+          </div>
+
+          <div id="dropzone-loading" class="dropzone-loading hidden" role="status" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <p class="loading-title" id="loading-filename">Processing document&hellip;</p>
+            <p class="loading-subtitle">Running obliq-ocr triage, text-layer extraction &amp; RapidOCR</p>
+          </div>
+        </div>
+
+        <!-- Error Banner -->
+        <div id="error-banner" class="alert-error hidden" role="alert">
+          <div class="alert-error-body">
+            <strong>Upload / OCR Error:</strong>
+            <span id="error-message"></span>
+          </div>
+          <button id="dismiss-error-btn" type="button" class="alert-close" aria-label="Dismiss error">&times;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace Results (shown after document upload) -->
+    <div id="workspace" class="workspace hidden">
+      <!-- Summary Strip -->
+      <section class="summary-strip">
+        <div class="container summary-grid">
+          <div class="summary-file">
+            <span class="file-badge" id="doc-ext-badge">PDF</span>
+            <div>
+              <h2 class="summary-filename" id="doc-filename">document.pdf</h2>
+              <p class="summary-sub" id="doc-engine-meta">obliq-ocr &bull; CPU</p>
+            </div>
+          </div>
+
+          <div class="summary-metrics">
+            <div class="metric-pill">
+              <span class="metric-label">Pages</span>
+              <span class="metric-value" id="stat-pages">0</span>
+            </div>
+            <div class="metric-pill">
+              <span class="metric-label">OCR / Digital</span>
+              <span class="metric-value" id="stat-methods">0 / 0</span>
+            </div>
+            <div class="metric-pill">
+              <span class="metric-label">Confidence</span>
+              <span class="metric-value" id="stat-confidence">&mdash;</span>
+            </div>
+            <div class="metric-pill">
+              <span class="metric-label">Time</span>
+              <span class="metric-value" id="stat-time">0.0s</span>
+            </div>
+          </div>
+
+          <div class="summary-cta">
+            <a href="#bbox-section" class="btn btn-outline btn-sm">
+              Jump to Bounding Box Scraper &darr;
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 1: Full Document Text Scraper -->
+      <section id="full-text-section" class="section-block">
+        <div class="container">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">1. Full Scraped Text</h2>
+                <p class="section-desc">
+                  Page-aware extraction via <code>obliq-ocr</code> with reading-order lines and table column separators (<code>|</code>).
+                </p>
+              </div>
+              <div class="toolbar-actions">
+                <div class="segmented" role="tablist" aria-label="Text view mode">
+                  <button
+                    id="tab-combined"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    class="seg-btn active"
+                  >Combined Text</button>
+                  <button
+                    id="tab-per-page"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    class="seg-btn"
+                  >Page by Page</button>
+                </div>
+
+                <button id="copy-text-btn" type="button" class="btn btn-secondary btn-sm">
+                  Copy Text
+                </button>
+                <button id="download-txt-btn" type="button" class="btn btn-secondary btn-sm">
+                  Download .TXT
+                </button>
+                <button id="download-json-btn" type="button" class="btn btn-primary btn-sm">
+                  Download .JSON
+                </button>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div id="view-combined">
+                <label for="full-text-output" class="sr-only">Full extracted document text</label>
+                <textarea
+                  id="full-text-output"
+                  class="code-textarea"
+                  readonly
+                  rows="14"
+                  spellcheck="false"
+                ></textarea>
+              </div>
+
+              <div id="view-per-page" class="per-page-list hidden"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Below - Bounding Box Field Scraper & Annotated Image -->
+      <section id="bbox-section" class="section-block">
+        <div class="container">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="section-title">2. Bounding Box Field Scraper &amp; Visual Overlay</h2>
+                <p class="section-desc">
+                  Add named fields and draw bounding boxes on the document image to scrape specific regions, or click any detected <code>obliq-ocr</code> box.
+                </p>
+              </div>
+
+              <div class="page-pager" aria-label="Page navigation">
+                <button id="prev-page-btn" type="button" class="btn btn-secondary btn-sm" aria-label="Previous page">&larr;</button>
+                <span id="page-indicator" class="page-indicator">Page 1 / 1</span>
+                <button id="next-page-btn" type="button" class="btn btn-secondary btn-sm" aria-label="Next page">&rarr;</button>
+              </div>
+            </div>
+
+            <!-- Controls Bar -->
+            <div class="bbox-toolbar">
+              <div class="bbox-mode-group">
+                <div class="segmented" role="group" aria-label="Canvas interaction mode">
+                  <button id="mode-draw-btn" type="button" class="seg-btn active">
+                    + Draw Field Box
+                  </button>
+                  <button id="mode-inspect-btn" type="button" class="seg-btn">
+                    Inspect Detected Boxes
+                  </button>
+                </div>
+
+                <label class="checkbox-label">
+                  <input id="toggle-detected-boxes" type="checkbox" checked />
+                  <span>Show detected OCR boxes (<span id="detected-count">0</span>)</span>
+                </label>
+              </div>
+
+              <div class="field-creator">
+                <label for="next-field-name" class="sr-only">New field name</label>
+                <input
+                  id="next-field-name"
+                  type="text"
+                  class="text-input"
+                  placeholder="Field name (e.g. invoice_no)"
+                  value="invoice_no"
+                />
+                <div class="preset-chips" aria-label="Quick field name presets">
+                  <button type="button" class="chip" data-preset="invoice_no">Invoice No</button>
+                  <button type="button" class="chip" data-preset="date">Date</button>
+                  <button type="button" class="chip" data-preset="gstin">GSTIN</button>
+                  <button type="button" class="chip" data-preset="vendor">Vendor</button>
+                  <button type="button" class="chip" data-preset="total_amount">Total</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Main 2-column Bounding Box Workspace -->
+            <div class="bbox-workspace">
+              <!-- Left: Interactive Document Image with Bounding Boxes -->
+              <div class="canvas-panel">
+                <div class="canvas-status-bar">
+                  <span id="canvas-instruction" class="canvas-hint">
+                    Drag directly on the document image to draw a bounding box for <strong>invoice_no</strong>.
+                  </span>
+                  <span id="canvas-coords" class="coords-readout">x: 0.00, y: 0.00</span>
+                </div>
+
+                <div class="canvas-stage-wrap">
+                  <div id="canvas-stage" class="canvas-stage">
+                    <img id="page-preview-img" alt="Rendered document page" draggable="false" />
+                    <canvas id="bbox-overlay-canvas" aria-label="Bounding box drawing overlay"></canvas>
+                  </div>
+                </div>
+
+                <!-- Detected Element Inspector Strip -->
+                <div id="detected-inspector" class="detected-inspector hidden">
+                  <div class="inspector-info">
+                    <span class="inspector-tag">Detected Box</span>
+                    <code id="inspector-text" class="inspector-text"></code>
+                    <span id="inspector-conf" class="inspector-conf"></span>
+                  </div>
+                  <button id="save-detected-as-field-btn" type="button" class="btn btn-primary btn-sm">
+                    + Add as Field
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right: Fields List, Scrape Trigger & Annotated Download -->
+              <aside class="fields-panel" aria-label="Defined fields and scraped results">
+                <div class="fields-panel-head">
+                  <h3 class="panel-heading">Fields (<span id="fields-count">0</span>)</h3>
+                  <div class="fields-head-actions">
+                    <button id="clear-fields-btn" type="button" class="btn btn-ghost btn-sm">Clear</button>
+                    <button id="scrape-fields-btn" type="button" class="btn btn-primary btn-sm" disabled>
+                      Scrape Fields
+                    </button>
+                  </div>
+                </div>
+
+                <div id="fields-empty" class="fields-empty">
+                  <p class="empty-title">No bounding-box fields yet</p>
+                  <p class="empty-desc">
+                    Enter a field name above and drag a box on the image, or click any green detected box and choose <strong>+ Add as Field</strong>.
+                  </p>
+                </div>
+
+                <ul id="fields-list" class="fields-list"></ul>
+
+                <div class="fields-export-bar">
+                  <button id="download-annotated-btn" type="button" class="btn btn-primary btn-block" disabled>
+                    Download Image with Bounding Boxes (.PNG)
+                  </button>
+                  <div class="export-row">
+                    <button id="copy-fields-json-btn" type="button" class="btn btn-secondary btn-sm" disabled>
+                      Copy JSON
+                    </button>
+                    <button id="download-fields-json-btn" type="button" class="btn btn-secondary btn-sm" disabled>
+                      Fields .JSON
+                    </button>
+                    <button id="download-fields-csv-btn" type="button" class="btn btn-secondary btn-sm" disabled>
+                      Fields .CSV
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Annotated Image Preview (shown after download or scrape) -->
+                <div id="annotated-preview-card" class="annotated-preview-card hidden">
+                  <div class="annotated-preview-head">
+                    <span>Annotated Image Preview</span>
+                    <a id="annotated-preview-download" download="annotated.png" class="inline-link">Save PNG</a>
+                  </div>
+                  <img id="annotated-preview-img" alt="Document image with rendered bounding boxes" />
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- iLovePDF-style Feature Strip -->
+    <section class="features-section">
+      <div class="container">
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">01</div>
+            <h3>Hybrid Page-Aware OCR</h3>
+            <p>
+              Digital PDF pages are read instantly from the PyMuPDF text layer; scanned pages and photos automatically route through RapidOCR.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">02</div>
+            <h3>Bounding Box Field Scraping</h3>
+            <p>
+              Draw custom bounding boxes on any page image to extract structured fields (Invoice No, GSTIN, Totals) and export JSON, CSV, or annotated PNGs.
+            </p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon" aria-hidden="true">03</div>
+            <h3>Free &amp; Stateless on Vercel</h3>
+            <p>
+              No accounts, no login walls, and no stored files. Built with Flask and <code>obliq-ocr</code> for instant document scraping.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>iLoveOCR</strong> &mdash; Powered by
+        <a href="https://pypi.org/project/obliq-ocr/" target="_blank" rel="noopener noreferrer" class="inline-link">obliq-ocr</a>
+        &bull; Flask Serverless on Vercel
+      </p>
+      <p class="footer-note">
+        Free to use &bull; No login required &bull;
+        <a href="https://github.com/rahulkate173/i-love-ocr" target="_blank" rel="noopener noreferrer" class="inline-link">GitHub</a>
+        &bull;
+        <a href="https://github.com/rahulkate173/i-love-ocr/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" class="inline-link">Contributing</a>
+      </p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

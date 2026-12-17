@@ -1,0 +1,22 @@
+[project]
+name = "i-love-ocr"
+version = "0.1.0"
+description = "iLovePDF-inspired free OCR and bounding-box field scraper powered by obliq-ocr and Flask on Vercel."
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "flask>=3.0.0",
+    "obliq-ocr>=0.1.3",
+    "opencv-python-headless>=4.8.0",
+    "pillow>=10.0.0",
+    "pymupdf>=1.24.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.uv]
+exclude-dependencies = [
+    "opencv-python",
+]
