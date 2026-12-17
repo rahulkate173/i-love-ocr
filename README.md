@@ -17,9 +17,7 @@ Repository: [github.com/rahulkate173/i-love-ocr](https://github.com/rahulkate173
 ## Project Structure
 
 ```text
-api/
-  index.py          # Flask WSGI entrypoint for Vercel
-app.py              # Local development runner
+app.py              # Flask WSGI entrypoint (Vercel zero-config & local runner)
 ocr_service.py      # obliq-ocr document & bounding-box field scraping service
 templates/
   index.html        # iLovePDF-styled UI
@@ -28,7 +26,7 @@ static/
   js/app.js
 tests/
   test_app.py       # Pytest suite covering PDF, image OCR & field scraping
-vercel.json         # Vercel rewrite + function duration config
+vercel.json         # Vercel function duration & file exclusion config
 pyproject.toml      # Python 3.12 + uv dependencies (uses opencv-python-headless)
 uv.lock             # Locked dependency graph for Vercel's uv builder
 requirements.txt    # Pip-compatible dependency list
@@ -55,7 +53,7 @@ uv run pytest -v
 
 1. Push this repository to GitHub (`.venv/` is gitignored).
 2. Import `rahulkate173/i-love-ocr` in the [Vercel Dashboard](https://vercel.com/) or run `vercel --prod`.
-3. Vercel automatically detects `pyproject.toml`, `uv.lock`, `.python-version` (`3.12`), and `vercel.json` (`api/index.py`).
+3. Vercel automatically detects `app.py`, `pyproject.toml`, `uv.lock`, `.python-version` (`3.12`), and `vercel.json`.
 
 > **Note on Vercel Serverless Limits:** Standard Vercel serverless requests/responses cap at **4.5 MB** payload size. Keep uploaded files under 4.5 MB when hosted on Vercel. If the uncompressed Python bundle approaches 500 MB on your Vercel plan, set `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` in your Vercel Project Environment Variables.
 

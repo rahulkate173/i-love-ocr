@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageDraw
 
-from api.index import app
+from app import app
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
