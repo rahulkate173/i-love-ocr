@@ -1,7 +1,7 @@
 [project]
-name = "i-love-ocr"
+name = "webocr"
 version = "0.1.0"
-description = "iLovePDF-inspired free OCR and bounding-box field scraper powered by obliq-ocr and Flask on Vercel."
+description = "Free OCR and bounding-box field scraper powered by obliq-ocr and Flask on Vercel."
 requires-python = ">=3.10,<3.13"
 dependencies = [
     "flask>=3.0.0",

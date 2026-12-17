@@ -1,6 +1,6 @@
-# iLoveOCR
+# webOcr
 
-[![CI](https://github.com/rahulkate173/i-love-ocr/actions/workflows/ci.yml/badge.svg)](https://github.com/rahulkate173/i-love-ocr/actions/workflows/ci.yml)
+[![CI](https://github.com/rahulkate173/webocr/actions/workflows/ci.yml/badge.svg)](https://github.com/rahulkate173/webocr/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Powered by obliq-ocr](https://img.shields.io/pypi/v/obliq-ocr?label=obliq-ocr)](https://pypi.org/project/obliq-ocr/)
 
@@ -15,8 +15,8 @@ Free, login-free PDF & image OCR with interactive bounding-box field scraping, b
 ## Run Locally
 
 ```bash
-git clone https://github.com/rahulkate173/i-love-ocr.git
-cd i-love-ocr
+git clone https://github.com/rahulkate173/webocr.git
+cd webocr
 uv sync
 uv run python app.py
 ```

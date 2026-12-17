@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a bug in iLoveOCR (UI, Flask API, bounding-box scraper, or Vercel deployment)
+about: Report a bug in webOcr (UI, Flask API, bounding-box scraper, or Vercel deployment)
 title: "[Bug] "
 labels: bug
 ---
