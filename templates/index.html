@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}" />
 </head>
 <body>
   <!-- Sticky Top Navbar (iLovePDF style) -->
@@ -86,7 +86,8 @@
           <input
             id="file-input"
             type="file"
-            accept=".pdf,.jpg,.jpeg,.png,.bmp,.tif,.tiff,.webp"
+            accept=".pdf,.jpg,.jpeg,.png,.bmp,.tif,.tiff,.webp,.heic,.heif,.gif,.ico,.ppm,.pgm,.pbm,.tga"
+            multiple
             class="sr-only"
           />
 
@@ -101,11 +102,25 @@
               <span>Select PDF or Image</span>
             </button>
             <p class="dropzone-hint">
-              or drop PDF, PNG, JPG, TIFF, BMP, WebP files here
+              or drop one or multiple PDF, PNG, JPG, HEIC, TIFF, BMP, WebP files here
             </p>
             <p class="dropzone-meta">
-              Max {{ max_upload_mb|int if max_upload_mb == max_upload_mb|int else max_upload_mb }} MB per file &bull; Page-aware hybrid digital + RapidOCR extraction
+              Max {{ max_upload_mb|int if max_upload_mb == max_upload_mb|int else max_upload_mb }} MB per request &bull; Free Unlimited Batch, Layout, Handwriting &amp; Dual-Layer PDF
             </p>
+            <div class="dropzone-options">
+              <label class="dropzone-option-label">
+                <span>OCR Mode:</span>
+                <select id="ocr-mode-select" class="compact-select" aria-label="OCR Mode">
+                  <option value="standard" selected>Standard (Auto Hybrid)</option>
+                  <option value="handwriting">Handwriting &amp; High-Accuracy</option>
+                  <option value="force_ocr">Force Full OCR</option>
+                </select>
+              </label>
+              <label class="checkbox-label">
+                <input id="merge-batch-checkbox" type="checkbox" checked />
+                <span>Merge batch files</span>
+              </label>
+            </div>
           </div>
 
           <div id="dropzone-loading" class="dropzone-loading hidden" role="status" aria-live="polite">
@@ -201,9 +216,24 @@
                 <button id="download-txt-btn" type="button" class="btn btn-secondary btn-sm">
                   Download .TXT
                 </button>
-                <button id="download-json-btn" type="button" class="btn btn-primary btn-sm">
+                <button id="download-json-btn" type="button" class="btn btn-secondary btn-sm">
                   Download .JSON
                 </button>
+                <div class="export-combo">
+                  <select id="export-format-select" class="compact-select" aria-label="Export document format">
+                    <option value="pdf">Searchable PDF (.PDF)</option>
+                    <option value="docx">Word (.DOCX)</option>
+                    <option value="xlsx">Excel (.XLSX)</option>
+                    <option value="pptx">PowerPoint (.PPTX)</option>
+                    <option value="md">Markdown (.MD)</option>
+                    <option value="html">HTML (.HTML)</option>
+                    <option value="epub">ePub (.EPUB)</option>
+                    <option value="csv">CSV (.CSV)</option>
+                  </select>
+                  <button id="export-format-btn" type="button" class="btn btn-primary btn-sm">
+                    Export
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -387,7 +417,7 @@
             <div class="feature-icon" aria-hidden="true">03</div>
             <h3>Free &amp; Stateless on Vercel</h3>
             <p>
-              No accounts, no login walls, and no stored files. Built with Flask and <code>obliq-ocr</code> for instant document scraping.
+              No accounts, no login walls, and no stored files. Built with FastAPI and <code>obliq-ocr</code> for instant document scraping.
             </p>
           </article>
         </div>
@@ -400,7 +430,7 @@
       <p>
         <strong>iLoveOCR</strong> &mdash; Powered by
         <a href="https://pypi.org/project/obliq-ocr/" target="_blank" rel="noopener noreferrer" class="inline-link">obliq-ocr</a>
-        &bull; Flask Serverless on Vercel
+        &bull; FastAPI Serverless on Vercel
       </p>
       <p class="footer-note">
         Free to use &bull; No login required &bull;
@@ -413,6 +443,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static', path='js/app.js') }}" defer></script>
 </body>
 </html>

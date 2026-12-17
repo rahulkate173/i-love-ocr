@@ -28,6 +28,8 @@
   const fileInput = document.getElementById("file-input");
   const selectFileBtn = document.getElementById("select-file-btn");
   const newFileBtn = document.getElementById("new-file-btn");
+  const ocrModeSelect = document.getElementById("ocr-mode-select");
+  const mergeBatchCheckbox = document.getElementById("merge-batch-checkbox");
   const errorBanner = document.getElementById("error-banner");
   const errorMessage = document.getElementById("error-message");
   const dismissErrorBtn = document.getElementById("dismiss-error-btn");
@@ -53,6 +55,8 @@
   const copyTextBtn = document.getElementById("copy-text-btn");
   const downloadTxtBtn = document.getElementById("download-txt-btn");
   const downloadJsonBtn = document.getElementById("download-json-btn");
+  const exportFormatSelect = document.getElementById("export-format-select");
+  const exportFormatBtn = document.getElementById("export-format-btn");
 
   // Bbox section
   const prevPageBtn = document.getElementById("prev-page-btn");
@@ -134,14 +138,48 @@
     return (name || "document").replace(/\.[^.]+$/, "");
   }
 
+  async function copyToClipboard(text, successMsg) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      if (!ok) throw new Error("Clipboard copy blocked");
+      showToast(successMsg);
+    } catch (_err) {
+      showError("Clipboard copy failed. Please copy the text manually.");
+    }
+  }
+
   // ---------------- Upload & OCR ----------------
-  async function handleFileUpload(file) {
-    if (!file) return;
+  async function handleFilesUpload(fileList) {
+    const files = Array.from(fileList || []).filter(Boolean);
+    if (!files.length) return;
     hideError();
-    setLoading(true, file.name);
+    const label =
+      files.length === 1 ? files[0].name : `${files.length} files (${files[0].name}, …)`;
+    setLoading(true, label);
 
     const formData = new FormData();
-    formData.append("file", file);
+    if (files.length === 1) {
+      formData.append("file", files[0]);
+    } else {
+      files.forEach((f) => formData.append("files", f));
+    }
+    formData.append("mode", ocrModeSelect ? ocrModeSelect.value : "standard");
+    formData.append(
+      "merge",
+      mergeBatchCheckbox && !mergeBatchCheckbox.checked ? "false" : "true"
+    );
 
     try {
       const resp = await fetch("/api/ocr", { method: "POST", body: formData });
@@ -150,7 +188,8 @@
         throw new Error(data.error || `Request failed (${resp.status})`);
       }
       loadDocumentResult(data);
-      showToast(`Extracted ${data.summary.total_pages} page(s) in ${data.total_seconds}s`);
+      const batchNote = data.batch_count > 1 ? ` across ${data.batch_count} files` : "";
+      showToast(`Extracted ${data.summary.total_pages} page(s)${batchNote} in ${data.total_seconds}s`);
     } catch (err) {
       showError(err.message || "Failed to process file.");
     } finally {
@@ -204,10 +243,13 @@
       const head = document.createElement("div");
       head.className = "page-text-head";
       const confStr = p.confidence != null ? ` • conf ${Math.round(p.confidence * 100)}%` : "";
+      const methodKey = escapeHtml(p.method || "ocr");
+      const methodLabel = escapeHtml(String(p.method || "ocr").replace("_", " "));
+      const srcStr = p.source_file ? ` <span style="color: var(--text-muted)">(${escapeHtml(p.source_file)})</span>` : "";
       head.innerHTML = `
         <div>
-          <strong>Page ${p.page}</strong>
-          <span class="method-badge method-${p.method}">${p.method.replace("_", " ")}</span>
+          <strong>Page ${p.page}</strong>${srcStr}
+          <span class="method-badge method-${methodKey}">${methodLabel}</span>
         </div>
         <span style="color: var(--text-muted)">
           ${p.n_chars} chars${confStr} • ${Math.round(p.seconds * 1000)} ms (${escapeHtml(p.reason)})
@@ -240,17 +282,27 @@
 
   function renderCurrentPage() {
     const page = getCurrentPage();
-    if (!page) return;
+    state.selectedDetected = null;
+    state.hoveredDetectedIdx = -1;
+    detectedInspector.classList.add("hidden");
+    annotatedPreviewCard.classList.add("hidden");
+
+    if (!page) {
+      pageIndicator.textContent = "Page 0 / 0";
+      prevPageBtn.disabled = true;
+      nextPageBtn.disabled = true;
+      detectedCountEl.textContent = "0";
+      pagePreviewImg.removeAttribute("src");
+      const ctx = overlayCanvas.getContext("2d");
+      ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+      return;
+    }
 
     const total = state.doc.pages.length;
     pageIndicator.textContent = `Page ${page.page} / ${total}`;
     prevPageBtn.disabled = state.currentPageIndex === 0;
     nextPageBtn.disabled = state.currentPageIndex >= total - 1;
     detectedCountEl.textContent = String((page.elements || []).length);
-
-    state.selectedDetected = null;
-    state.hoveredDetectedIdx = -1;
-    detectedInspector.classList.add("hidden");
 
     pagePreviewImg.onload = () => {
       syncOverlaySize();
@@ -263,16 +315,21 @@
     const w = pagePreviewImg.clientWidth;
     const h = pagePreviewImg.clientHeight;
     if (!w || !h) return;
-    overlayCanvas.width = w;
-    overlayCanvas.height = h;
+    const dpr = window.devicePixelRatio || 1;
+    overlayCanvas.width = Math.round(w * dpr);
+    overlayCanvas.height = Math.round(h * dpr);
+    overlayCanvas._logicalWidth = w;
+    overlayCanvas._logicalHeight = h;
+    const ctx = overlayCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   function drawOverlay() {
     const page = getCurrentPage();
     if (!page) return;
     const ctx = overlayCanvas.getContext("2d");
-    const w = overlayCanvas.width;
-    const h = overlayCanvas.height;
+    const w = overlayCanvas._logicalWidth || overlayCanvas.width;
+    const h = overlayCanvas._logicalHeight || overlayCanvas.height;
     ctx.clearRect(0, 0, w, h);
 
     // 1. Detected OCR / text-layer boxes
@@ -453,14 +510,33 @@
     scrapeAllFields();
   });
 
+  overlayCanvas.addEventListener("pointercancel", () => {
+    if (state.dragStart) {
+      state.dragStart = null;
+      state.dragCurrent = null;
+      drawOverlay();
+    }
+  });
+
+  function uniqueFieldName(baseName, pageNo) {
+    const existing = new Set(
+      state.fields.filter((f) => f.page === pageNo).map((f) => f.name)
+    );
+    if (!existing.has(baseName)) return baseName;
+    let idx = 2;
+    while (existing.has(`${baseName}_${idx}`)) idx += 1;
+    return `${baseName}_${idx}`;
+  }
+
   function addField(name, bbox, text = "", confidence = null) {
     const page = getCurrentPage();
     if (!page) return;
+    const finalName = uniqueFieldName(name, page.page);
     const color = FIELD_PALETTE[state.fields.length % FIELD_PALETTE.length];
     const id = `field-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     state.fields.push({
       id,
-      name,
+      name: finalName,
       page: page.page,
       bbox: bbox.map((v) => Number(v.toFixed(5))),
       color,
@@ -728,8 +804,8 @@
   });
 
   fileInput.addEventListener("change", (e) => {
-    if (e.target.files && e.target.files[0]) {
-      handleFileUpload(e.target.files[0]);
+    if (e.target.files && e.target.files.length) {
+      handleFilesUpload(e.target.files);
     }
   });
 
@@ -750,8 +826,8 @@
   });
 
   dropzone.addEventListener("drop", (e) => {
-    const file = e.dataTransfer?.files?.[0];
-    if (file) handleFileUpload(file);
+    const files = e.dataTransfer?.files;
+    if (files && files.length) handleFilesUpload(files);
   });
 
   dismissErrorBtn.addEventListener("click", hideError);
@@ -777,8 +853,7 @@
 
   copyTextBtn.addEventListener("click", async () => {
     if (!state.doc) return;
-    await navigator.clipboard.writeText(state.doc.full_text || "");
-    showToast("Full scraped text copied to clipboard");
+    await copyToClipboard(state.doc.full_text || "", "Full scraped text copied to clipboard");
   });
 
   downloadTxtBtn.addEventListener("click", () => {
@@ -792,11 +867,73 @@
 
   downloadJsonBtn.addEventListener("click", () => {
     if (!state.doc) return;
+    const exportObj = {
+      source: state.doc.file_name,
+      engine: state.doc.engine,
+      device: state.doc.device,
+      summary: state.doc.summary,
+      pages: (state.doc.pages || []).map((p) => ({
+        page: p.page,
+        source_file: p.source_file,
+        method: p.method,
+        reason: p.reason,
+        text: p.text,
+        n_chars: p.n_chars,
+        confidence: p.confidence,
+        seconds: p.seconds,
+        layout: p.layout,
+      })),
+    };
     downloadBlob(
-      JSON.stringify(state.doc.doc_result, null, 2),
+      JSON.stringify(exportObj, null, 2),
       `${fileStem(state.doc.file_name)}.json`,
       "application/json;charset=utf-8"
     );
+  });
+
+  exportFormatBtn.addEventListener("click", async () => {
+    if (!state.doc) return;
+    const fmt = exportFormatSelect.value;
+    exportFormatBtn.disabled = true;
+    const prevLabel = exportFormatBtn.textContent;
+    exportFormatBtn.textContent = "Exporting…";
+
+    try {
+      const resp = await fetch("/api/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          format: fmt,
+          file_name: state.doc.file_name,
+          engine: state.doc.engine,
+          device: state.doc.device,
+          full_text: state.doc.full_text,
+          summary: state.doc.summary,
+          pages: state.doc.pages,
+        }),
+      });
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => ({}));
+        throw new Error(errData.error || `Export failed (${resp.status})`);
+      }
+      const blob = await resp.blob();
+      const suffix = fmt === "pdf" ? "_searchable.pdf" : `.${fmt}`;
+      const filename = `${fileStem(state.doc.file_name)}${suffix}`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`);
+    } catch (err) {
+      showError(err.message || "Export failed.");
+    } finally {
+      exportFormatBtn.disabled = false;
+      exportFormatBtn.textContent = prevLabel;
+    }
   });
 
   // Page navigation
@@ -874,8 +1011,10 @@
   });
 
   copyFieldsJsonBtn.addEventListener("click", async () => {
-    await navigator.clipboard.writeText(JSON.stringify(buildFieldsExportObject(), null, 2));
-    showToast("Fields JSON copied to clipboard");
+    await copyToClipboard(
+      JSON.stringify(buildFieldsExportObject(), null, 2),
+      "Fields JSON copied to clipboard"
+    );
   });
 
   downloadFieldsJsonBtn.addEventListener("click", () => {

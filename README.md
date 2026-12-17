@@ -4,21 +4,24 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Powered by obliq-ocr](https://img.shields.io/pypi/v/obliq-ocr?label=obliq-ocr)](https://pypi.org/project/obliq-ocr/)
 
-Free, login-free PDF & Image OCR + Bounding Box Field Scraper inspired by iLovePDF, built with **Flask** and **[obliq-ocr](https://pypi.org/project/obliq-ocr/)**, configured for **Vercel** deployment.
+Free, login-free PDF & Image OCR, multi-format document converter, and Bounding Box Field Scraper inspired by iLovePDF & iLoveOCR, built with **FastAPI** and **[obliq-ocr](https://pypi.org/project/obliq-ocr/)**, configured for **Vercel** deployment.
 
 Repository: [github.com/rahulkate173/i-love-ocr](https://github.com/rahulkate173/i-love-ocr)
 
 ## Features
 
-- **Full Document Scraping (`obliq-ocr`)**: Page-aware hybrid pipeline — extracts digital PDF text layers via PyMuPDF in milliseconds and automatically routes scanned pages & images (`PDF`, `JPG`, `PNG`, `TIFF`, `BMP`, `WebP`) through RapidOCR (`PP-OCR`).
+- **Full Document Scraping (`obliq-ocr`)**: Page-aware hybrid pipeline — extracts digital PDF text layers via PyMuPDF in milliseconds and automatically routes scanned pages & images (`PDF`, `JPG`, `PNG`, `HEIC`, `TIFF`, `BMP`, `WebP`, `GIF`) through RapidOCR (`PP-OCR`), with optional **Handwriting & High-Accuracy** enhancement mode.
+- **Unlimited Batch OCR & Merge**: Upload multiple PDFs and images at once and merge them into a single session for extraction and export.
+- **All Export Formats Free**: Export to **Searchable Dual-Layer PDF**, **Word (`.docx`)**, **Excel (`.xlsx`)**, **PowerPoint (`.pptx`)**, **Markdown (`.md`)**, **HTML**, **ePub**, **CSV**, **JSON**, and **TXT** with table/layout reconstruction.
 - **Bounding Box Field Scraper**: Interactive canvas below the text output where you can inspect detected `obliq-ocr` boxes, draw custom named field bounding boxes (`invoice_no`, `gstin`, `total`, etc.), scrape exact values via `/api/scrape-fields`, and export JSON, CSV, or an annotated PNG with bounding boxes rendered onto the image.
-- **Zero Login & Stateless**: Free to use, no database or persistent storage required.
+- **Zero Login & Stateless**: Free to use, no database, credits, or persistent storage required.
 
 ## Project Structure
 
 ```text
-app.py              # Flask WSGI entrypoint (Vercel zero-config & local runner)
-ocr_service.py      # obliq-ocr document & bounding-box field scraping service
+app.py              # FastAPI ASGI entrypoint (Vercel zero-config & local Uvicorn runner)
+ocr_service.py      # obliq-ocr document, handwriting, batch/merge & field scraping service
+export_service.py   # Multi-format exporter (DOCX, XLSX, PPTX, Searchable PDF, MD, HTML, ePub)
 templates/
   index.html        # iLovePDF-styled UI
 static/

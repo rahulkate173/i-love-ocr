@@ -3,7 +3,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 60,
-      "excludeFiles": "{tests,base}/**"
+      "excludeFiles": "{tests,base,ocr-pipeline-obliq.ipynb}/**"
     }
   }
 }

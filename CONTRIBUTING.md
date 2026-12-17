@@ -12,7 +12,7 @@ cd i-love-ocr
 uv sync
 ```
 
-Run the Flask app locally:
+Run the FastAPI app locally:
 
 ```bash
 uv run python app.py

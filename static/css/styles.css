@@ -338,6 +338,47 @@ code {
   font-size: 0.82rem;
 }
 
+.dropzone-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.dropzone-option-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.compact-select {
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.36rem 0.55rem;
+  cursor: pointer;
+}
+
+.compact-select:focus {
+  outline: 2px solid var(--brand-red);
+  border-color: var(--brand-red);
+}
+
+.export-combo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .dropzone-loading {
   display: flex;
   flex-direction: column;
