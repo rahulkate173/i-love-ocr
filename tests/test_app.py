@@ -38,6 +38,8 @@ def test_home_and_health(client):
     assert b"OCR PDF" in resp.data
     assert b"obliq-ocr" in resp.data
     assert b"https://github.com/rahulkate173/i-love-ocr" in resp.data
+    assert b"https://static.cloudflareinsights.com/beacon.min.js" in resp.data
+    assert b"1174eca917724baa912e70a877626bf3" in resp.data
 
     health = client.get("/api/health")
     assert health.status_code == 200
