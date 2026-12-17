@@ -1,4 +1,4 @@
-"""Flask WSGI application for iLoveOCR (Vercel entrypoint & local runner)."""
+"""Flask WSGI application for webOcr (Vercel entrypoint & local runner)."""
 
 from __future__ import annotations
 

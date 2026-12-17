@@ -1,6 +1,6 @@
 (() => {
   const FIELD_PALETTE = [
-    "#E5322D",
+    "#4F46E5",
     "#2563EB",
     "#D97706",
     "#0D9488",
@@ -336,10 +336,10 @@
       const bw = Math.abs(state.dragCurrent.x - state.dragStart.x) * w;
       const bh = Math.abs(state.dragCurrent.y - state.dragStart.y) * h;
 
-      ctx.fillStyle = "rgba(229, 50, 45, 0.16)";
+      ctx.fillStyle = "rgba(79, 70, 229, 0.16)";
       ctx.fillRect(x0, y0, bw, bh);
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = "#E5322D";
+      ctx.strokeStyle = "#4F46E5";
       ctx.lineWidth = 2;
       ctx.strokeRect(x0, y0, bw, bh);
       ctx.setLineDash([]);

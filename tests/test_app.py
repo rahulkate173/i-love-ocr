@@ -1,4 +1,4 @@
-"""Tests for the iLoveOCR Flask app and obliq-ocr integration."""
+"""Tests for the webOcr Flask app and obliq-ocr integration."""
 
 from __future__ import annotations
 
@@ -36,10 +36,19 @@ def test_home_and_health(client):
     resp = client.get("/")
     assert resp.status_code == 200
     assert b"OCR PDF" in resp.data
+    assert b"web" in resp.data and b"Ocr" in resp.data
+    assert b"iLoveOCR" not in resp.data
+    assert b"iLovePDF" not in resp.data
     assert b"obliq-ocr" in resp.data
-    assert b"https://github.com/rahulkate173/i-love-ocr" in resp.data
+    assert b"https://github.com/rahulkate173/webocr" in resp.data
     assert b"https://static.cloudflareinsights.com/beacon.min.js" in resp.data
     assert b"1174eca917724baa912e70a877626bf3" in resp.data
+
+    styles_resp = client.get("/static/css/styles.css")
+    assert styles_resp.status_code == 200
+    assert b"#4f46e5" in styles_resp.data
+    assert b"#e5322d" not in styles_resp.data
+    assert b"iLovePDF" not in styles_resp.data
 
     health = client.get("/api/health")
     assert health.status_code == 200

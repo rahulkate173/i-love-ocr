@@ -1,14 +1,14 @@
-# Contributing to iLoveOCR
+# Contributing to webOcr
 
-Thank you for your interest in contributing to **iLoveOCR**! Whether you are fixing a bug, improving the bounding-box field scraper UI, or optimizing Vercel serverless deployment, contributions are welcome.
+Thank you for your interest in contributing to **webOcr**! Whether you are fixing a bug, improving the bounding-box field scraper UI, or optimizing Vercel serverless deployment, contributions are welcome.
 
 ## Project Setup
 
 **Prerequisites:** Python `3.10–3.12` (tested on `3.12`) and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/rahulkate173/i-love-ocr.git
-cd i-love-ocr
+git clone https://github.com/rahulkate173/webocr.git
+cd webocr
 uv sync
 ```
 
@@ -44,5 +44,5 @@ uv run pytest -v
 
 ## Reporting Bugs & Requesting Features
 
-- Use the [GitHub Issues](https://github.com/rahulkate173/i-love-ocr/issues) templates for bug reports or feature requests.
+- Use the [GitHub Issues](https://github.com/rahulkate173/webocr/issues) templates for bug reports or feature requests.
 - For OCR engine-level bugs (text-layer triage, `words_to_lines`, RapidOCR model behavior), please check or open an issue on [OBLIQ-in/obliq-OCR](https://github.com/OBLIQ-in/obliq-OCR) as well.
